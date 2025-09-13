@@ -1,0 +1,1007 @@
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة العمليات الجمركية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'arabic': ['Noto Sans Arabic', 'sans-serif'],
+                        'latin': ['Roboto', 'sans-serif']
+                    },
+                    colors: {
+                        primary: '#1976D2',
+                        secondary: '#388E3C',
+                        accent: '#F57C00',
+                        error: '#D32F2F',
+                        dark: {
+                            surface: '#121212',
+                            background: '#1E1E1E',
+                            card: '#2D2D2D'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Noto Sans Arabic', sans-serif; }
+        .sidebar-transition { transition: margin-right 0.3s ease; }
+        .dark-mode { background: #1E1E1E; color: #E0E0E0; }
+        .dark-mode .bg-white { background: #2D2D2D !important; }
+        .dark-mode .text-gray-900 { color: #E0E0E0 !important; }
+        .dark-mode .border-gray-200 { border-color: #404040 !important; }
+    </style>
+</head>
+<body class="bg-gray-50 font-arabic">
+    <!-- @COMPONENT: LoginScreen [hidden by default, shown when not authenticated] -->
+    <div id="loginScreen" class="hidden fixed inset-0 bg-gradient-to-br from-primary to-blue-800 flex items-center justify-center">
+        <div class="bg-white dark:bg-dark-card rounded-lg shadow-2xl p-8 w-full max-w-md mx-4">
+            <!-- A professional customs office with Arabic documents and modern technology -->
+            <div class="text-center mb-8">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=200&h=200" alt="شعار النظام" class="mx-auto w-20 h-20 rounded-full mb-4">
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white">نظام إدارة العمليات الجمركية</h1>
+                <p class="text-gray-600 dark:text-gray-400 mt-2">مرحباً بك في نظام الإدارة المتكامل</p>
+            </div>
+            
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اسم المستخدم</label>
+                    <input type="text" data-bind="username" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white" placeholder="أدخل اسم المستخدم">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">كلمة المرور</label>
+                    <input type="password" data-bind="password" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white" placeholder="أدخل كلمة المرور">
+                </div>
+                
+                <button type="submit" data-event="click:handleLogin" class="w-full bg-primary text-white py-3 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-sign-in-alt ml-2"></i>
+                    تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginScreen -->
+
+    <!-- @COMPONENT: MainLayout [main application layout] -->
+    <div id="mainApp" class="flex h-screen">
+        <!-- @COMPONENT: Sidebar [navigation sidebar with toggle functionality] -->
+        <div id="sidebar" class="bg-white dark:bg-dark-card shadow-lg transition-all duration-300 w-80 flex-shrink-0">
+            <div class="p-6 border-b border-gray-200 dark:border-gray-600">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center text-white">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                        <div class="mr-3">
+                            <h2 class="font-bold text-gray-900 dark:text-white">النظام الجمركي</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">الإدارة المتكاملة</p>
+                        </div>
+                    </div>
+                    <button id="sidebarToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <i class="fas fa-bars text-gray-600 dark:text-gray-400"></i>
+                    </button>
+                </div>
+            </div>
+
+            <nav class="p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <button data-section="dashboard" class="nav-item w-full text-right px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary hover:text-white transition-colors flex items-center">
+                            <i class="fas fa-tachometer-alt w-5"></i>
+                            <span class="mr-3">لوحة التحكم</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-section="customers" class="nav-item w-full text-right px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary hover:text-white transition-colors flex items-center">
+                            <i class="fas fa-users w-5"></i>
+                            <span class="mr-3">إدارة العملاء</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-section="invoices" class="nav-item w-full text-right px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary hover:text-white transition-colors flex items-center">
+                            <i class="fas fa-file-invoice w-5"></i>
+                            <span class="mr-3">الفواتير الجمركية</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-section="banking" class="nav-item w-full text-right px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary hover:text-white transition-colors flex items-center">
+                            <i class="fas fa-university w-5"></i>
+                            <span class="mr-3">الحسابات البنكية</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button data-section="reports" class="nav-item w-full text-right px-4 py-3 rounded-lg text-gray-700 dark:text-gray-300 hover:bg-primary hover:text-white transition-colors flex items-center">
+                            <i class="fas fa-chart-bar w-5"></i>
+                            <span class="mr-3">التقارير</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent [main content area with header and dynamic sections] -->
+        <div class="flex-1 flex flex-col overflow-hidden sidebar-transition">
+            <!-- @COMPONENT: Header [top navigation bar with user menu and controls] -->
+            <header class="bg-white dark:bg-dark-card shadow-sm border-b border-gray-200 dark:border-gray-600 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <h1 id="pageTitle" class="text-2xl font-bold text-gray-900 dark:text-white">لوحة التحكم</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <button id="darkModeToggle" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">
+                            <i class="fas fa-moon text-gray-600 dark:text-gray-400"></i>
+                        </button>
+                        
+                        <div class="relative">
+                            <button class="flex items-center text-gray-700 dark:text-gray-300 hover:text-primary">
+                                <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-white text-sm">
+                                    م.أ
+                                </div>
+                                <span class="mr-2" data-bind="user.name">محمد أحمد</span>
+                                <i class="fas fa-chevron-down mr-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+
+            <!-- @COMPONENT: ContentArea [dynamic content sections] -->
+            <main class="flex-1 overflow-auto p-6">
+                <!-- @COMPONENT: DashboardSection [dashboard with statistics and summary cards] -->
+                <div id="dashboardSection" class="section-content">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-primary rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-users text-white text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">إجمالي العملاء</h3>
+                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" data-bind="stats.totalCustomers">156</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-file-invoice text-white text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">الفواتير الشهرية</h3>
+                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" data-bind="stats.monthlyInvoices">89</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-accent rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-dollar-sign text-white text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">رصيد الخزنة</h3>
+                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" data-bind="stats.treasuryBalance">245,500 ر.س</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 bg-error rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-university text-white text-xl"></i>
+                                </div>
+                                <div class="mr-4">
+                                    <h3 class="text-sm font-medium text-gray-600 dark:text-gray-400">الأرصدة البنكية</h3>
+                                    <p class="text-2xl font-bold text-gray-900 dark:text-white" data-bind="stats.bankBalance">1,250,750 ر.س</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activities -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md">
+                            <div class="p-6 border-b border-gray-200 dark:border-gray-600">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">آخر الفواتير</h3>
+                            </div>
+                            <div class="p-6">
+                                <!-- @MAP: recentInvoices.map(invoice => ( -->
+                                <div class="space-y-4" data-mock="true">
+                                    <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-600">
+                                        <div>
+                                            <p class="font-medium text-gray-900 dark:text-white">فاتورة استيراد #INV-001</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">شركة التجارة العالمية</p>
+                                        </div>
+                                        <div class="text-left">
+                                            <p class="font-medium text-gray-900 dark:text-white">15,500 ر.س</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">منذ ساعتين</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-600">
+                                        <div>
+                                            <p class="font-medium text-gray-900 dark:text-white">فاتورة صادر #EXP-045</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">مؤسسة الشحن السريع</p>
+                                        </div>
+                                        <div class="text-left">
+                                            <p class="font-medium text-gray-900 dark:text-white">8,750 ر.س</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">منذ 4 ساعات</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center justify-between py-3">
+                                        <div>
+                                            <p class="font-medium text-gray-900 dark:text-white">فاتورة ترانزيت #TRA-023</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">شركة النقل المتقدم</p>
+                                        </div>
+                                        <div class="text-left">
+                                            <p class="font-medium text-gray-900 dark:text-white">22,300 ر.س</p>
+                                            <p class="text-sm text-gray-600 dark:text-gray-400">أمس</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md">
+                            <div class="p-6 border-b border-gray-200 dark:border-gray-600">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">الحركات المالية</h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="space-y-4" data-mock="true">
+                                    <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-600">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-secondary rounded-full flex items-center justify-center ml-3">
+                                                <i class="fas fa-arrow-down text-white text-xs"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-900 dark:text-white">سند قبض</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">من شركة التجارة العالمية</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-medium text-secondary">+15,500 ر.س</p>
+                                    </div>
+                                    <div class="flex items-center justify-between py-3 border-b border-gray-100 dark:border-gray-600">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-error rounded-full flex items-center justify-center ml-3">
+                                                <i class="fas fa-arrow-up text-white text-xs"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-900 dark:text-white">سند صرف</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">مصاريف إدارية</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-medium text-error">-3,200 ر.س</p>
+                                    </div>
+                                    <div class="flex items-center justify-between py-3">
+                                        <div class="flex items-center">
+                                            <div class="w-8 h-8 bg-primary rounded-full flex items-center justify-center ml-3">
+                                                <i class="fas fa-exchange-alt text-white text-xs"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-medium text-gray-900 dark:text-white">تحويل بنكي</p>
+                                                <p class="text-sm text-gray-600 dark:text-gray-400">إلى البنك الأهلي</p>
+                                            </div>
+                                        </div>
+                                        <p class="font-medium text-primary">50,000 ر.س</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: DashboardSection -->
+
+                <!-- @COMPONENT: CustomersSection [customer management interface] -->
+                <div id="customersSection" class="section-content hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-2xl font-bold text-gray-900 dark:text-white">إدارة العملاء</h2>
+                        <button id="addCustomerBtn" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                            <i class="fas fa-plus ml-2"></i>
+                            إضافة عميل جديد
+                        </button>
+                    </div>
+
+                    <!-- Add Customer Form Modal -->
+                    <div id="addCustomerModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-xl w-full max-w-2xl mx-4 max-h-screen overflow-y-auto">
+                            <div class="p-6 border-b border-gray-200 dark:border-gray-600">
+                                <div class="flex justify-between items-center">
+                                    <h3 class="text-xl font-semibold text-gray-900 dark:text-white">إضافة عميل جديد</h3>
+                                    <button id="closeCustomerModal" class="text-gray-400 hover:text-gray-600">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <form class="p-6 space-y-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اسم العميل *</label>
+                                        <input type="text" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نوع العميل *</label>
+                                        <select required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                            <option value="">اختر نوع العميل</option>
+                                            <option value="export">صادر</option>
+                                            <option value="import">وارد</option>
+                                            <option value="transit">ترانزيت</option>
+                                            <option value="free">حر</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">رقم الجوال</label>
+                                        <input type="tel" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">البريد الإلكتروني</label>
+                                        <input type="email" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">العنوان</label>
+                                    <textarea rows="3" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white"></textarea>
+                                </div>
+                                <div class="flex justify-end space-x-4 space-x-reverse">
+                                    <button type="button" id="cancelCustomer" class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                                        إلغاء
+                                    </button>
+                                    <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700">
+                                        حفظ العميل
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Customers Table -->
+                    <div class="bg-white dark:bg-dark-card rounded-lg shadow-md">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
+                                    <tr>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الاسم</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">النوع</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الجوال</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">البريد الإلكتروني</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">العنوان</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-dark-card divide-y divide-gray-200 dark:divide-gray-600" data-mock="true">
+                                    <!-- @MAP: customers.map(customer => ( -->
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">شركة التجارة العالمية</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                            <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs">استيراد</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">0501234567</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">info@global-trade.com</td>
+                                        <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">الرياض، حي الملك فهد</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button class="text-primary hover:text-blue-700 ml-3">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-error hover:text-red-700">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">مؤسسة الشحن السريع</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                            <span class="px-2 py-1 bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 rounded-full text-xs">تصدير</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">0507654321</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">contact@fast-shipping.sa</td>
+                                        <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">جدة، حي الحمراء</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button class="text-primary hover:text-blue-700 ml-3">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-error hover:text-red-700">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">شركة النقل المتقدم</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                            <span class="px-2 py-1 bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200 rounded-full text-xs">ترانزيت</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">0551234567</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">info@advanced-transport.sa</td>
+                                        <td class="px-6 py-4 text-sm text-gray-500 dark:text-gray-300">الدمام، حي العدامة</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button class="text-primary hover:text-blue-700 ml-3">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-error hover:text-red-700">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CustomersSection -->
+
+                <!-- @COMPONENT: InvoicesSection [customs invoices management] -->
+                <div id="invoicesSection" class="section-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">إدارة الفواتير الجمركية</h2>
+                    
+                    <!-- Invoice Type Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-invoice-type="export">
+                            <!-- A modern export cargo terminal with shipping containers -->
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-shipping-fast text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">فاتورة صادر</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إنشاء فاتورة للبضائع المصدرة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-invoice-type="import">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-truck-loading text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">فاتورة استيراد</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إنشاء فاتورة للبضائع المستوردة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-invoice-type="transit">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-route text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">فاتورة ترانزيت</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إنشاء فاتورة للبضائع العابرة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-invoice-type="free">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-file-invoice text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">فاتورة حر</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إنشاء فاتورة حرة</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Import Invoice Form (Example) -->
+                    <div id="importInvoiceForm" class="hidden bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">إنشاء فاتورة استيراد</h3>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <form class="space-y-6">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اختيار العميل *</label>
+                                    <select required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                        <option value="">اختر العميل</option>
+                                        <option value="1">شركة التجارة العالمية</option>
+                                        <option value="2">مؤسسة الاستيراد الحديث</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">التاريخ *</label>
+                                    <input type="date" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">الرقم الجمركي *</label>
+                                    <input type="text" required class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                </div>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اسم السائق</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">اسم الشاحن</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">رقم اللوحة</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">نوع البضاعة</label>
+                                    <input type="text" class="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-transparent dark:bg-gray-700 dark:text-white">
+                                </div>
+                            </div>
+
+                            <!-- Invoice Items Table -->
+                            <div class="border border-gray-200 dark:border-gray-600 rounded-lg overflow-hidden">
+                                <table class="w-full">
+                                    <thead class="bg-gray-50 dark:bg-gray-700">
+                                        <tr>
+                                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-300">البند</th>
+                                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-300">المبلغ</th>
+                                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-300">ضريبة مضافة (%)</th>
+                                            <th class="px-4 py-3 text-right text-sm font-medium text-gray-500 dark:text-gray-300">الإجمالي</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-gray-200 dark:divide-gray-600">
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">رسوم جمركية</td>
+                                            <td class="px-4 py-3"><input type="number" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white" data-bind="items.customs"></td>
+                                            <td class="px-4 py-3"><input type="number" value="0" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"></td>
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white" data-mock="true">0.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">أتعاب المكتب</td>
+                                            <td class="px-4 py-3"><input type="number" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white" data-bind="items.office_fees"></td>
+                                            <td class="px-4 py-3"><input type="number" value="15" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"></td>
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white" data-mock="true">0.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">نولون</td>
+                                            <td class="px-4 py-3"><input type="number" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white" data-bind="items.freight"></td>
+                                            <td class="px-4 py-3"><input type="number" value="0" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"></td>
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white" data-mock="true">0.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">أجور مواني</td>
+                                            <td class="px-4 py-3"><input type="number" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white" data-bind="items.port_fees"></td>
+                                            <td class="px-4 py-3"><input type="number" value="0" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"></td>
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white" data-mock="true">0.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">تحميل وتنزيل</td>
+                                            <td class="px-4 py-3"><input type="number" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white" data-bind="items.loading"></td>
+                                            <td class="px-4 py-3"><input type="number" value="0" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"></td>
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white" data-mock="true">0.00</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 text-sm text-gray-900 dark:text-white">مصاريف أخرى</td>
+                                            <td class="px-4 py-3"><input type="number" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white" data-bind="items.other"></td>
+                                            <td class="px-4 py-3"><input type="number" value="0" class="w-full px-2 py-1 border border-gray-300 dark:border-gray-600 rounded dark:bg-gray-700 dark:text-white"></td>
+                                            <td class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white" data-mock="true">0.00</td>
+                                        </tr>
+                                    </tbody>
+                                    <tfoot class="bg-gray-50 dark:bg-gray-700">
+                                        <tr>
+                                            <td colspan="3" class="px-4 py-3 text-sm font-medium text-gray-900 dark:text-white text-center">الإجمالي النهائي</td>
+                                            <td class="px-4 py-3 text-lg font-bold text-primary" data-bind="invoice.total" data-mock="true">0.00 ر.س</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+
+                            <div class="flex justify-end space-x-4 space-x-reverse">
+                                <button type="button" class="px-6 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    إلغاء
+                                </button>
+                                <button type="submit" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-700">
+                                    حفظ الفاتورة
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Invoices List -->
+                    <div class="bg-white dark:bg-dark-card rounded-lg shadow-md">
+                        <div class="p-6 border-b border-gray-200 dark:border-gray-600">
+                            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">قائمة الفواتير</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
+                                    <tr>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">رقم الفاتورة</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">النوع</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">العميل</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">التاريخ</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الرقم الجمركي</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الإجمالي</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-dark-card divide-y divide-gray-200 dark:divide-gray-600" data-mock="true">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">INV-001</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">
+                                            <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200 rounded-full text-xs">استيراد</span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">شركة التجارة العالمية</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">2024/01/15</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">CUS-2024-001</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">15,500 ر.س</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button class="text-primary hover:text-blue-700 ml-3" title="عرض">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="text-secondary hover:text-green-700 ml-3" title="طباعة">
+                                                <i class="fas fa-print"></i>
+                                            </button>
+                                            <button class="text-accent hover:text-orange-700 ml-3" title="تعديل">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-error hover:text-red-700" title="حذف">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: InvoicesSection -->
+
+                <!-- @COMPONENT: BankingSection [banking and treasury management] -->
+                <div id="bankingSection" class="section-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">إدارة الحسابات البنكية</h2>
+                    
+                    <!-- Banking Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-banking-type="accounts">
+                            <!-- A modern bank building with Arabic signage -->
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-university text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">الحسابات البنكية</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إدارة الحسابات البنكية والأرصدة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-banking-type="treasury">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-cash-register text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">إدارة الخزنة</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إدارة الخزنة والحركات النقدية</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-banking-type="receipts">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-receipt text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">سندات القبض</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إدارة سندات القبض والمدفوعات</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer" data-banking-type="payments">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-error rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-money-bill-wave text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">سندات الصرف</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">إدارة سندات الصرف والمدفوعات</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bank Accounts Section -->
+                    <div id="bankAccountsContent" class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">الحسابات البنكية</h3>
+                            <button class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                <i class="fas fa-plus ml-2"></i>
+                                إضافة حساب جديد
+                            </button>
+                        </div>
+                        
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-gray-50 dark:bg-gray-700">
+                                    <tr>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">اسم البنك</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">رقم الحساب</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الرصيد</th>
+                                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">الإجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white dark:bg-dark-card divide-y divide-gray-200 dark:divide-gray-600" data-mock="true">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">البنك الأهلي السعودي</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">1234567890</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-secondary">750,500 ر.س</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button class="text-primary hover:text-blue-700 ml-3">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-error hover:text-red-700">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 dark:text-white">بنك الرياض</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 dark:text-gray-300">9876543210</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-secondary">500,250 ر.س</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <button class="text-primary hover:text-blue-700 ml-3">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-error hover:text-red-700">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: BankingSection -->
+
+                <!-- @COMPONENT: ReportsSection [reports and analytics] -->
+                <div id="reportsSection" class="section-content hidden">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-6">التقارير</h2>
+                    
+                    <!-- Reports Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer">
+                            <!-- Professional financial charts and graphs displayed on computer screens -->
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-cash-register text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">تقرير الخزنة</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">عرض حركات الخزنة والأرصدة</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-university text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">تقارير الحسابات البنكية</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">عرض حركات البنوك والتحويلات</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow cursor-pointer">
+                            <div class="text-center">
+                                <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mx-auto mb-4">
+                                    <i class="fas fa-users text-white text-2xl"></i>
+                                </div>
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-2">تقارير العملاء</h3>
+                                <p class="text-gray-600 dark:text-gray-400 text-sm">تقارير العملاء والفواتير</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Report Content -->
+                    <div class="bg-white dark:bg-dark-card rounded-lg shadow-md p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">تقرير الخزنة</h3>
+                            <div class="flex space-x-4 space-x-reverse">
+                                <button class="px-4 py-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700">
+                                    <i class="fas fa-search ml-2"></i>
+                                    بحث
+                                </button>
+                                <button class="px-4 py-2 bg-secondary text-white rounded-lg hover:bg-green-700">
+                                    <i class="fas fa-print ml-2"></i>
+                                    طباعة
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">رصيد أول المدة</h4>
+                                <p class="text-2xl font-bold text-gray-900 dark:text-white">200,000 ر.س</p>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">إجمالي الإيرادات</h4>
+                                <p class="text-2xl font-bold text-secondary">125,500 ر.س</p>
+                            </div>
+                            <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <h4 class="text-sm font-medium text-gray-600 dark:text-gray-400 mb-2">إجمالي المصروفات</h4>
+                                <p class="text-2xl font-bold text-error">80,000 ر.س</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ReportsSection -->
+            </main>
+            <!-- @END_COMPONENT: ContentArea -->
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- @COMPONENT: NotificationSystem [toast notifications] -->
+    <div id="notificationContainer" class="fixed top-4 left-4 z-50">
+        <!-- Notifications will be inserted here dynamically -->
+    </div>
+    <!-- @END_COMPONENT: NotificationSystem -->
+
+    <script>
+        (function() {
+            // @STATE: sidebarCollapsed:boolean = false
+            // @STATE: currentSection:string = 'dashboard'
+            // @STATE: darkMode:boolean = false
+            
+            let sidebarCollapsed = false;
+            let currentSection = 'dashboard';
+            let darkMode = false;
+
+            // Initialize the application
+            function init() {
+                setupEventListeners();
+                showSection('dashboard');
+                // TODO: Check authentication status and show login if needed
+            }
+
+            function setupEventListeners() {
+                // Sidebar toggle
+                document.getElementById('sidebarToggle').addEventListener('click', toggleSidebar);
+                
+                // Dark mode toggle
+                document.getElementById('darkModeToggle').addEventListener('click', toggleDarkMode);
+                
+                // Navigation items
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.addEventListener('click', (e) => {
+                        const section = e.currentTarget.dataset.section;
+                        showSection(section);
+                    });
+                });
+
+                // Customer management
+                document.getElementById('addCustomerBtn').addEventListener('click', () => {
+                    document.getElementById('addCustomerModal').classList.remove('hidden');
+                });
+                
+                document.getElementById('closeCustomerModal').addEventListener('click', () => {
+                    document.getElementById('addCustomerModal').classList.add('hidden');
+                });
+                
+                document.getElementById('cancelCustomer').addEventListener('click', () => {
+                    document.getElementById('addCustomerModal').classList.add('hidden');
+                });
+
+                // Invoice type selection
+                document.querySelectorAll('[data-invoice-type]').forEach(card => {
+                    card.addEventListener('click', (e) => {
+                        const type = e.currentTarget.dataset.invoiceType;
+                        showInvoiceForm(type);
+                    });
+                });
+
+                // Login form
+                document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            }
+
+            function toggleSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                sidebarCollapsed = !sidebarCollapsed;
+                
+                if (sidebarCollapsed) {
+                    sidebar.classList.add('w-20');
+                    sidebar.classList.remove('w-80');
+                } else {
+                    sidebar.classList.add('w-80');
+                    sidebar.classList.remove('w-20');
+                }
+            }
+
+            function toggleDarkMode() {
+                darkMode = !darkMode;
+                document.body.classList.toggle('dark-mode', darkMode);
+                
+                const icon = document.querySelector('#darkModeToggle i');
+                icon.className = darkMode ? 'fas fa-sun text-gray-400' : 'fas fa-moon text-gray-600';
+            }
+
+            function showSection(section) {
+                // Hide all sections
+                document.querySelectorAll('.section-content').forEach(s => s.classList.add('hidden'));
+                
+                // Show selected section
+                document.getElementById(section + 'Section').classList.remove('hidden');
+                
+                // Update page title
+                const titles = {
+                    dashboard: 'لوحة التحكم',
+                    customers: 'إدارة العملاء',
+                    invoices: 'الفواتير الجمركية',
+                    banking: 'الحسابات البنكية',
+                    reports: 'التقارير'
+                };
+                document.getElementById('pageTitle').textContent = titles[section];
+                
+                // Update active navigation
+                document.querySelectorAll('.nav-item').forEach(item => {
+                    item.classList.remove('bg-primary', 'text-white');
+                    item.classList.add('text-gray-700', 'dark:text-gray-300');
+                });
+                
+                document.querySelector(`[data-section="${section}"]`).classList.add('bg-primary', 'text-white');
+                document.querySelector(`[data-section="${section}"]`).classList.remove('text-gray-700', 'dark:text-gray-300');
+                
+                currentSection = section;
+            }
+
+            function showInvoiceForm(type) {
+                // Hide all invoice forms
+                document.querySelectorAll('[id$="InvoiceForm"]').forEach(form => form.classList.add('hidden'));
+                
+                // Show specific form based on type
+                if (type === 'import') {
+                    document.getElementById('importInvoiceForm').classList.remove('hidden');
+                }
+                // TODO: Implement other invoice types (export, transit, free)
+            }
+
+            function handleLogin(e) {
+                e.preventDefault();
+                // TODO: Implement login validation and authentication
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('mainApp').classList.remove('hidden');
+                showNotification('تم تسجيل الدخول بنجاح', 'success');
+            }
+
+            function showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                
+                const colors = {
+                    success: 'bg-green-500',
+                    error: 'bg-red-500',
+                    warning: 'bg-orange-500',
+                    info: 'bg-blue-500'
+                };
+                
+                notification.className = `${colors[type]} text-white px-6 py-4 rounded-lg shadow-lg mb-4 flex items-center`;
+                notification.innerHTML = `
+                    <i class="fas fa-check-circle ml-3"></i>
+                    <span>${message}</span>
+                    <button class="mr-auto text-white hover:text-gray-200" onclick="this.parentElement.remove()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                
+                container.appendChild(notification);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    if (notification.parentElement) {
+                        notification.remove();
+                    }
+                }, 5000);
+            }
+
+            // Initialize the application when DOM is loaded
+            document.addEventListener('DOMContentLoaded', init);
+
+            // Show login screen by default
+            document.getElementById('loginScreen').classList.remove('hidden');
+        })();
+    </script>
+</body>
+</html>
